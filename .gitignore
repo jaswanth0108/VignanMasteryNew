@@ -6,6 +6,7 @@ __pycache__/
 node_modules/
 coverage/
 *.sqlite3
+*.tsbuildinfo
 staticfiles/
 media/
 playwright-report/
