@@ -365,17 +365,33 @@ export default function QuestionBankImportPage() {
           </Link>
         </div>
 
-        {/* Never Auto-Publish Notice */}
-        <div className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
-          <div>
-            <p className="font-semibold">Human Review Required</p>
-            <p className="mt-0.5 text-xs text-blue-800">
-              Extracted questions are never auto-published. Review statements, options, marks,
-              and answer keys below, then explicitly approve &amp; save them (defaults to{" "}
-              <span className="font-semibold">Draft</span>).
-            </p>
+        {/* Never Auto-Publish Notice + Single-line Format Hint */}
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+          <div className="flex items-start gap-3">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+            <div>
+              <p className="font-semibold">Human Review Required</p>
+              <p className="mt-0.5 text-xs text-blue-800">
+                Extracted questions are never auto-published. Review statements, options, marks,
+                and answer keys below, then explicitly approve &amp; save them (defaults to{" "}
+                <span className="font-semibold">Draft</span>).
+              </p>
+              <p className="mt-1.5 text-xs text-blue-900">
+                <span className="font-semibold">Document Format:</span> Use numbered questions (
+                <code>Q1.</code>, <code>1.</code>) with options <code>A)-D)</code>,{" "}
+                <code>Answer:</code>, and triple-backtick code blocks (<code>```</code>) in{" "}
+                <code>.docx</code> or <code>.pdf</code>.
+              </p>
+            </div>
           </div>
+          <a
+            href="/samples/questions_import_sample.docx"
+            download="questions_import_sample.docx"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-blue-100"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            Sample .docx
+          </a>
         </div>
 
         {ocrDisabledNotice && (

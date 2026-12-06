@@ -354,12 +354,31 @@ export function ExcelImportWizard({ roleLabel, scopeDescription }: ExcelImportWi
               <p className="text-xs text-[#64748B]">{scopeDescription}</p>
             </div>
           </div>
-          {batchId && (
-            <span className="rounded bg-[#F8FAFC] px-2.5 py-1 font-mono text-xs text-[#0F2942] ring-1 ring-[#E2E8F0]">
-              Batch #{batchId}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            <a
+              href="/samples/student_import_sample.xlsx"
+              download="student_import_sample.xlsx"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-[#E2E8F0]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Sample .xlsx
+            </a>
+            {batchId && (
+              <span className="rounded bg-[#F8FAFC] px-2.5 py-1 font-mono text-xs text-[#0F2942] ring-1 ring-[#E2E8F0]">
+                Batch #{batchId}
+              </span>
+            )}
+          </div>
         </div>
+        <p className="mt-2.5 border-t border-[#E2E8F0] pt-2.5 text-xs text-[#475569]">
+          <span className="font-semibold text-[#0F2942]">Excel Format:</span> Upload a{" "}
+          <code>.xlsx</code> sheet with header columns{" "}
+          <code>
+            Registration No, Full Name, Department, Academic Year, Year of Study, Semester,
+            Section, Class, College Email, Mobile
+          </code>{" "}
+          (optional: <code>DOB, Account Status</code>).
+        </p>
       </div>
 
       {/* Stepper */}
