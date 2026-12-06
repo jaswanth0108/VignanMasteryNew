@@ -1,0 +1,114 @@
+# ==============================================================================
+# VIGNAN MASTERY 2.0 — Isolated Judge0 CE Sandbox Stack
+#
+# Run separately from the main application stack so untrusted student code
+# never executes on the app server or shares the app network/database:
+#   docker compose -f infra/judge/docker-compose.judge.yml up -d
+# ==============================================================================
+
+x-judge0-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    container_name: vignan-judge0-server
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "2358:2358"
+    env_file:
+      - ./judge0.conf
+    environment:
+      POSTGRES_DB: ${JUDGE0_POSTGRES_DB:-judge0}
+      POSTGRES_USER: ${JUDGE0_POSTGRES_USER:-judge0}
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:-judge0_dev_password}
+      REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-judge0_redis_dev_password}
+      AUTHN_TOKEN: ${JUDGE0_AUTH_TOKEN:-}
+    volumes:
+      - judge0_volumes:/box
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+    logging: *default-logging
+    networks:
+      - judge-net
+
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    container_name: vignan-judge0-workers
+    restart: unless-stopped
+    command: ["./scripts/workers"]
+    privileged: true
+    env_file:
+      - ./judge0.conf
+    environment:
+      POSTGRES_DB: ${JUDGE0_POSTGRES_DB:-judge0}
+      POSTGRES_USER: ${JUDGE0_POSTGRES_USER:-judge0}
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:-judge0_dev_password}
+      REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-judge0_redis_dev_password}
+    volumes:
+      - judge0_volumes:/box
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+    logging: *default-logging
+    networks:
+      - judge-net
+
+  judge0-db:
+    image: postgres:16-alpine
+    container_name: vignan-judge0-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${JUDGE0_POSTGRES_DB:-judge0}
+      POSTGRES_USER: ${JUDGE0_POSTGRES_USER:-judge0}
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:-judge0_dev_password}
+    volumes:
+      - judge0_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${JUDGE0_POSTGRES_USER:-judge0} -d ${JUDGE0_POSTGRES_DB:-judge0}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    logging: *default-logging
+    networks:
+      - judge-net
+
+  judge0-redis:
+    image: redis:7-alpine
+    container_name: vignan-judge0-redis
+    restart: unless-stopped
+    command: >
+      sh -c 'redis-server --appendonly yes --requirepass "$${JUDGE0_REDIS_PASSWORD:-judge0_redis_dev_password}"'
+    environment:
+      JUDGE0_REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-judge0_redis_dev_password}
+    volumes:
+      - judge0_redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $${JUDGE0_REDIS_PASSWORD:-judge0_redis_dev_password} ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    logging: *default-logging
+    networks:
+      - judge-net
+
+volumes:
+  judge0_volumes:
+  judge0_postgres_data:
+  judge0_redis_data:
+
+networks:
+  judge-net:
+    name: judge-net
+    driver: bridge
